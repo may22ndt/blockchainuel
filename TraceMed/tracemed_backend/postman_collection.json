@@ -1,0 +1,570 @@
+{
+  "info": {
+    "name": "TraceMed Backend API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "medicine_id",
+      "value": "6a27d84bdb9d502b56be3b4e"
+    },
+    {
+      "key": "created_medicine_id",
+      "value": ""
+    },
+    {
+      "key": "batch_number",
+      "value": "BATCH001"
+    },
+    {
+      "key": "new_batch_number",
+      "value": ""
+    },
+    {
+      "key": "new_medicine_code",
+      "value": ""
+    },
+    {
+      "key": "cursor",
+      "value": ""
+    },
+    {
+      "key": "blockchain_lot_id",
+      "value": "1"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "wallet_address",
+      "value": "0x3213D3276C2d48b53766866A65aB4073F0219E4f"
+    },
+    {
+      "key": "wallet_login_message",
+      "value": ""
+    },
+    {
+      "key": "wallet_signature",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/"
+      }
+    },
+    {
+      "name": "Login (MetaMask Signature)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"wallet\": \"{{wallet_address}}\",\n  \"signature\": \"{{wallet_signature}}\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/login/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.access) pm.collectionVariables.set('access_token', json.data.access);",
+              "if (json.data && json.data.refresh) pm.collectionVariables.set('refresh_token', json.data.refresh);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet Login - Get Nonce",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"wallet\": \"{{wallet_address}}\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/wallet/nonce/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.message) pm.collectionVariables.set('wallet_login_message', json.data.message);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet Login - Submit Signature (Alias)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"wallet\": \"{{wallet_address}}\",\n  \"signature\": \"{{wallet_signature}}\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/wallet-login/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.access) pm.collectionVariables.set('access_token', json.data.access);",
+              "if (json.data && json.data.refresh) pm.collectionVariables.set('refresh_token', json.data.refresh);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/refresh/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.access) pm.collectionVariables.set('access_token', json.data.access);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Me",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/auth/me/"
+      }
+    },
+    {
+      "name": "List Medicines",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/medicines/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.length) pm.collectionVariables.set('medicine_id', json.data[0]._id);",
+              "if (json.pagination && json.pagination.next_cursor) pm.collectionVariables.set('cursor', json.pagination.next_cursor);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Medicines - Paginated",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/medicines/?limit=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.length) pm.collectionVariables.set('medicine_id', json.data[0]._id);",
+              "if (json.pagination && json.pagination.next_cursor) pm.collectionVariables.set('cursor', json.pagination.next_cursor);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Medicines - Next Page",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/medicines/?limit=2&cursor={{cursor}}"
+      }
+    },
+    {
+      "name": "Medicine Detail",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/medicines/{{medicine_id}}/"
+      }
+    },
+    {
+      "name": "Create Medicine",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const suffix = Date.now();",
+              "pm.collectionVariables.set('new_batch_number', `DEMO-${suffix}`);",
+              "pm.collectionVariables.set('new_medicine_code', `DEMO${suffix}`);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.id) {",
+              "  pm.collectionVariables.set('created_medicine_id', json.data.id);",
+              "  pm.collectionVariables.set('medicine_id', json.data.id);",
+              "  pm.collectionVariables.set('batch_number', pm.collectionVariables.get('new_batch_number'));",
+              "}",
+              "if (json.data && json.data.blockchain_lot_id) {",
+              "  pm.collectionVariables.set('blockchain_lot_id', json.data.blockchain_lot_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"medicine_code\": \"{{new_medicine_code}}\",\n  \"name\": \"Demo Ibuprofen 400mg\",\n  \"manufacturer\": \"TraceMed Demo\",\n  \"batch_number\": \"{{new_batch_number}}\",\n  \"expiration_date\": \"2028-01-31\",\n  \"description\": \"Demo anti-inflammatory medicine.\",\n  \"location\": \"Factory C\",\n  \"status\": \"Created\",\n  \"temperature\": 24.0,\n  \"humidity\": 60.0\n}"
+        },
+        "url": "{{base_url}}/api/medicines/"
+      }
+    },
+    {
+      "name": "Update Medicine",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"Factory C - QA\",\n  \"quality_status\": \"Passed\"\n}"
+        },
+        "url": "{{base_url}}/api/medicines/{{created_medicine_id}}/"
+      }
+    },
+    {
+      "name": "Delete Created Medicine",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/medicines/{{created_medicine_id}}/"
+      }
+    },
+    {
+      "name": "Search Medicines",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/search/?q=MED001"
+      }
+    },
+    {
+      "name": "QR Lookup",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/batches/{{batch_number}}/qr/"
+      }
+    },
+    {
+      "name": "Batch History",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/batches/{{batch_number}}/history/"
+      }
+    },
+    {
+      "name": "List Records",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/records/"
+      }
+    },
+    {
+      "name": "List Records - Paginated",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/records/?limit=3"
+      }
+    },
+    {
+      "name": "Records By Medicine ID",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/records/{{medicine_id}}/"
+      }
+    },
+    {
+      "name": "Create Record",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"batch_number\": \"{{batch_number}}\",\n  \"location\": \"Pharmacy Warehouse A\",\n  \"status\": \"Delivered\",\n  \"temperature\": 24.0,\n  \"humidity\": 56.0,\n  \"note\": \"Received by pharmacy warehouse.\"\n}"
+        },
+        "url": "{{base_url}}/api/records/"
+      }
+    },
+    {
+      "name": "Create Record - Produced",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"batch_number\": \"{{batch_number}}\",\n  \"location\": \"Factory A\",\n  \"status\": \"Produced\",\n  \"temperature\": 24.2,\n  \"humidity\": 56.0,\n  \"note\": \"Manufacturing completed.\"\n}"
+        },
+        "url": "{{base_url}}/api/records/"
+      }
+    },
+    {
+      "name": "Create Record - Inspected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"batch_number\": \"{{batch_number}}\",\n  \"location\": \"Quality Lab 1\",\n  \"status\": \"Inspected\",\n  \"temperature\": 23.8,\n  \"humidity\": 57.0,\n  \"quality_status\": \"Passed\",\n  \"note\": \"Quality inspection passed.\"\n}"
+        },
+        "url": "{{base_url}}/api/records/"
+      }
+    },
+    {
+      "name": "Create Record - Cancelled",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"batch_number\": \"{{batch_number}}\",\n  \"location\": \"Factory A\",\n  \"status\": \"Cancelled\",\n  \"note\": \"Created by mistake\"\n}"
+        },
+        "url": "{{base_url}}/api/records/"
+      }
+    },
+    {
+      "name": "Blockchain Status",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/blockchain/status/"
+      }
+    },
+    {
+      "name": "Blockchain Sync Audit",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/blockchain/sync-audit/?check_chain=false&only_problems=true"
+      }
+    },
+    {
+      "name": "Blockchain Lot",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/blockchain/lots/{{blockchain_lot_id}}/"
+      }
+    },
+    {
+      "name": "Blockchain Lot History",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/blockchain/lots/{{blockchain_lot_id}}/history/"
+      }
+    },
+    {
+      "name": "All Persisted Blockchain Events",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/blockchain/events/"
+      }
+    },
+    {
+      "name": "Persisted Status Events By Lot",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/blockchain/events/?event_name=CapNhatTrangThai&lot_id={{blockchain_lot_id}}"
+      }
+    },
+    {
+      "name": "Add Blockchain Role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"manufacturer\",\n  \"wallet\": \"0x0000000000000000000000000000000000000001\"\n}"
+        },
+        "url": "{{base_url}}/api/blockchain/roles/add/"
+      }
+    },
+    {
+      "name": "Revoke Blockchain Role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"inspector\",\n  \"id\": 2,\n  \"reason\": \"Role revoked by admin\"\n}"
+        },
+        "url": "{{base_url}}/api/blockchain/roles/revoke/"
+      }
+    },
+    {
+      "name": "Activate Blockchain Role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"logistics\",\n  \"id\": 3\n}"
+        },
+        "url": "{{base_url}}/api/blockchain/roles/activate/"
+      }
+    }
+  ]
+}

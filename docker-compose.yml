@@ -1,0 +1,74 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: tracemed_mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: tracemed
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"      # bỏ dòng này trên production
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./TraceMed/tracemed_backend
+      dockerfile: Dockerfile
+    container_name: tracemed_backend
+    restart: unless-stopped
+    env_file:
+      - ./TraceMed/tracemed_backend/.env
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/tracemed
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./TraceMed/tracemed_backend:/app   # bỏ dòng này trên production
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_auth_roles &&
+             python manage.py ensure_mongo_indexes &&
+             gunicorn tracemed_backend.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 120"
+
+  worker:
+    build:
+      context: ./TraceMed/tracemed_backend
+      dockerfile: Dockerfile
+    container_name: tracemed_worker
+    restart: unless-stopped
+    env_file:
+      - ./TraceMed/tracemed_backend/.env
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/tracemed
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command: >
+      sh -c "while true; do
+               python manage.py process_blockchain_jobs --once --limit 20 --quiet-if-idle;
+               python manage.py sync_blockchain_events --max-chunks 100 --quiet-if-idle;
+               python manage.py reconcile_blockchain_events --limit 1000 --quiet-if-idle;
+               sleep 15;
+             done"
+
+  frontend:
+    build:
+      context: ./TraceMed/tracemed_frontend
+      dockerfile: Dockerfile
+    container_name: tracemed_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:

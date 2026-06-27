@@ -1,0 +1,267 @@
+{
+  "qr_lookup": {
+    "status": "success",
+    "data": {
+      "medicine_code": "MED001",
+      "batch_number": "BATCH001",
+      "name": "Paracetamol 500mg",
+      "generic_name": "Paracetamol",
+      "dosage_form": "Tablet",
+      "strength": "500mg",
+      "category": "Pain reliever",
+      "manufacturer": "DHG Pharma",
+      "manufacture_date": "2026-01-15",
+      "expiration_date": "2028-01-15",
+      "storage_condition": "Store below 30C",
+      "quality_status": "Passed",
+      "status": "Delivered",
+      "location": "Pharmacy Warehouse A",
+      "temperature": 24.0,
+      "humidity": 56,
+      "blockchain_hash": "",
+      "blockchain_lot_id": null,
+      "blockchain_sync_status": "disabled"
+    }
+  },
+  "batch_history": {
+    "status": "success",
+    "count": 3,
+    "pagination": {
+      "limit": 3,
+      "has_more": true,
+      "next_cursor": "eyJ0aW1lc3RhbXAiOiIyMDI2LTA2LTEzVDA3OjI3OjAwLjI2NDAwMCIsIl9pZCI6IjZhMmQwNjQ0NmU2NmMxZGE3MWNjZjZjOCJ9"
+    },
+    "data": {
+      "medicine": {
+        "_id": "6a27d84bdb9d502b56be3b4e",
+        "medicine_code": "MED001",
+        "name": "Paracetamol 500mg",
+        "generic_name": "Paracetamol",
+        "dosage_form": "Tablet",
+        "strength": "500mg",
+        "category": "Pain reliever",
+        "manufacturer": "DHG Pharma",
+        "batch_number": "BATCH001",
+        "manufacture_date": "2026-01-15",
+        "expiration_date": "2028-01-15",
+        "description": "Common pain reliever and fever reducer.",
+        "location": "Pharmacy Warehouse A",
+        "temperature": 24.0,
+        "humidity": 56,
+        "storage_condition": "Store below 30C",
+        "quality_status": "Passed",
+        "status": "Delivered",
+        "blockchain_hash": "",
+        "timestamp": "2026-06-09T09:09:31.218000",
+        "created_at": "2026-06-09T09:09:31.218000",
+        "updated_at": "2026-06-18T05:42:41.016000",
+        "blockchain_error": "",
+        "blockchain_sync_status": "disabled",
+        "batch_number_search": "batch001",
+        "category_search": "pain reliever",
+        "generic_name_search": "paracetamol",
+        "manufacturer_search": "dhg pharma",
+        "medicine_code_search": "med001",
+        "name_search": "paracetamol 500mg"
+      },
+      "history": [
+        {
+          "_id": "6a2d06446e66c1da71ccf6c6",
+          "medicine_id": "6a27d84bdb9d502b56be3b4e",
+          "batch_number": "BATCH001",
+          "medicine_name": "Paracetamol 500mg",
+          "location": "Factory A",
+          "status": "Created",
+          "temperature": 25.5,
+          "humidity": 60,
+          "quality_status": "Passed",
+          "timestamp": "2026-06-13T07:27:00.216000",
+          "blockchain_sync_status": "disabled",
+          "created_at": "2026-06-13T07:27:00.216000",
+          "updated_at": "2026-06-13T07:27:00.216000"
+        },
+        {
+          "_id": "6a2d06446e66c1da71ccf6c7",
+          "medicine_id": "6a27d84bdb9d502b56be3b4e",
+          "batch_number": "BATCH001",
+          "medicine_name": "Paracetamol 500mg",
+          "location": "Factory A",
+          "status": "Produced",
+          "temperature": 25.2,
+          "humidity": 59,
+          "quality_status": "Passed",
+          "timestamp": "2026-06-13T07:27:00.263000",
+          "blockchain_sync_status": "disabled",
+          "created_at": "2026-06-13T07:27:00.263000",
+          "updated_at": "2026-06-13T07:27:00.263000"
+        },
+        {
+          "_id": "6a2d06446e66c1da71ccf6c8",
+          "medicine_id": "6a27d84bdb9d502b56be3b4e",
+          "batch_number": "BATCH001",
+          "medicine_name": "Paracetamol 500mg",
+          "location": "Quality Lab 1",
+          "status": "Inspected",
+          "temperature": 24.8,
+          "humidity": 58,
+          "quality_status": "Passed",
+          "timestamp": "2026-06-13T07:27:00.264000",
+          "blockchain_sync_status": "disabled",
+          "created_at": "2026-06-13T07:27:00.264000",
+          "updated_at": "2026-06-13T07:27:00.264000"
+        }
+      ]
+    }
+  },
+  "list_medicines": {
+    "status": "success",
+    "count": 2,
+    "pagination": {
+      "limit": 2,
+      "has_more": true,
+      "next_cursor": "eyJfaWQiOiI2YTI3ZDg0YmRiOWQ1MDJiNTZiZTNiNGYifQ"
+    },
+    "data": [
+      {
+        "_id": "6a27d84bdb9d502b56be3b4e",
+        "medicine_code": "MED001",
+        "name": "Paracetamol 500mg",
+        "generic_name": "Paracetamol",
+        "category": "Pain reliever",
+        "manufacturer": "DHG Pharma",
+        "batch_number": "BATCH001",
+        "expiration_date": "2028-01-15",
+        "location": "Pharmacy Warehouse A",
+        "quality_status": "Passed",
+        "status": "Delivered",
+        "temperature": null,
+        "humidity": null,
+        "blockchain_lot_id": null,
+        "blockchain_sync_status": "disabled",
+        "created_at": "2026-06-09T09:09:31.218000Z",
+        "updated_at": "2026-06-18T05:42:41.016000Z"
+      },
+      {
+        "_id": "6a27d84bdb9d502b56be3b4f",
+        "medicine_code": "MED002",
+        "name": "Amoxicillin 500mg",
+        "generic_name": "Amoxicillin",
+        "category": "Antibiotic",
+        "manufacturer": "Imexpharm",
+        "batch_number": "BATCH002",
+        "expiration_date": "2028-02-10",
+        "location": "Cold Truck 02",
+        "quality_status": "Passed",
+        "status": "InTransit",
+        "temperature": null,
+        "humidity": null,
+        "blockchain_lot_id": null,
+        "blockchain_sync_status": "disabled",
+        "created_at": "2026-06-09T09:09:31.231000Z",
+        "updated_at": "2026-06-18T05:42:41.142000Z"
+      }
+    ]
+  },
+  "search_medicines": {
+    "status": "success",
+    "count": 1,
+    "data": [
+      {
+        "_id": "6a27d84bdb9d502b56be3b4e",
+        "medicine_code": "MED001",
+        "name": "Paracetamol 500mg",
+        "generic_name": "Paracetamol",
+        "category": "Pain reliever",
+        "manufacturer": "DHG Pharma",
+        "batch_number": "BATCH001",
+        "expiration_date": "2028-01-15",
+        "location": "Pharmacy Warehouse A",
+        "quality_status": "Passed",
+        "status": "Delivered",
+        "temperature": null,
+        "humidity": null,
+        "blockchain_lot_id": null,
+        "blockchain_sync_status": "disabled",
+        "created_at": "2026-06-09T09:09:31.218000Z",
+        "updated_at": "2026-06-18T05:42:41.016000Z"
+      }
+    ]
+  },
+  "create_record": {
+    "status": "success",
+    "message": "Record added successfully",
+    "data": {
+      "id": "<new-record-object-id>"
+    }
+  },
+  "blockchain_status": {
+    "status": "success",
+    "data": {
+      "configured": true,
+      "connected": true,
+      "contract_address": "0xf9592BDC391C778F2BE7Eb3F736784e505E0B534",
+      "chain_id": 11155111,
+      "private_key_set": false,
+      "role_private_keys_set": {
+        "admin": true,
+        "manufacturer": true,
+        "inspector": true,
+        "logistics": true,
+        "pharmacy": true
+      },
+      "abi_path": "D:\\UEL\\HK6\\Blockchain\\b\u00e0i t\u1eadp nh\u00f3m\\Backend\\TraceMed\\tracemed_backend\\medicine\\contracts\\MedicineTraceabilityABI.json",
+      "blockchain_enabled": false
+    }
+  },
+  "blockchain_sync_audit": {
+    "status": "success",
+    "count": 0,
+    "data": {
+      "summary": {
+        "total": 20,
+        "disabled": 20,
+        "synced": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unknown": 0,
+        "ok": 0,
+        "sync_failed": 0,
+        "missing_lot_id": 0,
+        "chain_read_failed": 0,
+        "status_mismatch": 0
+      },
+      "items": []
+    }
+  },
+  "login": {
+    "status": "success",
+    "message": "Login successful",
+    "data": {
+      "access": "<jwt-access-token>",
+      "refresh": "<jwt-refresh-token>",
+      "user": {
+        "id": 1,
+        "username": "manufacturer",
+        "email": "manufacturer@tracemed.local",
+        "roles": [
+          "manufacturer"
+        ],
+        "is_staff": false,
+        "is_superuser": false
+      }
+    }
+  },
+  "me": {
+    "status": "success",
+    "data": {
+      "id": 1,
+      "username": "manufacturer",
+      "email": "manufacturer@tracemed.local",
+      "roles": [
+        "manufacturer"
+      ],
+      "is_staff": false,
+      "is_superuser": false
+    }
+  }
+}
