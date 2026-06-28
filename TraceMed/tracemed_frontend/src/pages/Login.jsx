@@ -25,19 +25,6 @@ export default function Login() {
       const accounts = await provider.send('eth_requestAccounts', []);
       const walletAddr = accounts[0];
 
-      const network = await provider.getNetwork();
-      if (Number(network.chainId) !== CHAIN_ID) {
-        try {
-          await window.ethereum.request({
-            method: 'wallet_switchEthereumChain',
-            params: [{ chainId: `0x${CHAIN_ID.toString(16)}` }],
-          });
-        } catch {
-          toast.error(`Vui lòng chuyển sang mạng ${CHAIN_NAME}`);
-          return;
-        }
-      }
-
       setWallet(walletAddr);
       const res = await apiService.getNonce(walletAddr);
       setLoginMessage(res.data.message);
@@ -85,7 +72,6 @@ export default function Login() {
               <p className="font-medium mb-1">Yêu cầu:</p>
               <ul className="list-disc list-inside space-y-1 text-blue-700">
                 <li>Cài MetaMask hoặc ví EVM</li>
-                <li>Kết nối mạng <strong>{CHAIN_NAME}</strong></li>
                 <li>Ví phải được cấp role bởi quản trị viên</li>
               </ul>
             </div>

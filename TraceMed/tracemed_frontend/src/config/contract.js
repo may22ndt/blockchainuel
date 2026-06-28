@@ -1,4 +1,4 @@
-export const CONTRACT_ADDRESS = '0xf9592BDC391C778F2BE7Eb3F736784e505E0B534';
+export const CONTRACT_ADDRESS = '0x85a02D8Ed421cAac79ca8Af8fb75979465b4bF14';
 export const CHAIN_ID = 11155111; // Sepolia testnet
 export const CHAIN_NAME = 'Ethereum Sepolia';
 export const ETHERSCAN_BASE_URL = 'https://sepolia.etherscan.io';

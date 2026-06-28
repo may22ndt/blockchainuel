@@ -64,12 +64,13 @@ export default function BlockchainStatus() {
 
       {/* Connection status */}
       <div className={`rounded-xl border p-4 mb-6 flex items-center gap-3 ${
-        connected && enabled ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
+        !enabled ? 'bg-gray-50 border-gray-200' :
+        connected ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
       }`}>
-        <span className="text-2xl">{connected && enabled ? '🟢' : '🔴'}</span>
+        <span className="text-2xl">{!enabled ? '⚙️' : connected ? '🟢' : '🔴'}</span>
         <div>
           <p className="font-semibold text-gray-800">
-            {!enabled ? 'Blockchain đang tắt (BLOCKCHAIN_ENABLED=False)' :
+            {!enabled ? 'Blockchain ở chế độ offline (dữ liệu lưu MongoDB)' :
              connected ? 'Đã kết nối Sepolia' : 'Mất kết nối'}
           </p>
           {status?.contract_address && (
@@ -77,9 +78,9 @@ export default function BlockchainStatus() {
               href={`${ETHERSCAN_BASE_URL}/address/${status.contract_address}`}
               target="_blank"
               rel="noreferrer"
-              className="text-xs font-mono text-blue-600 hover:underline"
+              className="text-xs font-mono text-blue-500 hover:underline"
             >
-              {status.contract_address}
+              Contract: {status.contract_address}
             </a>
           )}
         </div>

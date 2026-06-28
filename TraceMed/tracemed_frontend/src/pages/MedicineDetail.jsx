@@ -48,7 +48,7 @@ export default function MedicineDetail() {
   const etherscanTxUrl = medicine.blockchain_hash
     ? `${ETHERSCAN_BASE_URL}/tx/${medicine.blockchain_hash}`
     : null;
-  const etherscanContractUrl = `${ETHERSCAN_BASE_URL}/address/0xf9592BDC391C778F2BE7Eb3F736784e505E0B534`;
+  const etherscanContractUrl = `${ETHERSCAN_BASE_URL}/address/0x85a02D8Ed421cAac79ca8Af8fb75979465b4bF14`;
 
   return (
     <div>

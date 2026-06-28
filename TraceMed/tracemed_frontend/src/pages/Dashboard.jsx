@@ -52,10 +52,15 @@ export default function Dashboard() {
           </div>
           <div className="text-right">
             <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${
+              !blockchainStatus?.blockchain_enabled ? 'bg-gray-400/20 text-gray-200' :
               blockchainStatus?.connected ? 'bg-green-400/20 text-green-200' : 'bg-red-400/20 text-red-200'
             }`}>
-              <span className={`w-2 h-2 rounded-full ${blockchainStatus?.connected ? 'bg-green-400' : 'bg-red-400'}`} />
-              {blockchainStatus?.connected ? 'Blockchain Online' : 'Blockchain Offline'}
+              <span className={`w-2 h-2 rounded-full ${
+                !blockchainStatus?.blockchain_enabled ? 'bg-gray-400' :
+                blockchainStatus?.connected ? 'bg-green-400' : 'bg-red-400'
+              }`} />
+              {!blockchainStatus?.blockchain_enabled ? 'Blockchain Offline Mode' :
+               blockchainStatus?.connected ? 'Blockchain Online' : 'Blockchain Offline'}
             </div>
           </div>
         </div>
