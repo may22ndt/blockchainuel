@@ -37,15 +37,15 @@ export default function App() {
                 <Route path="/medicines" element={<Medicines />} />
                 <Route path="/medicines/:id" element={<MedicineDetail />} />
                 <Route path="/medicines/create" element={
-                  <ProtectedRoute><MedicineCreate /></ProtectedRoute>
+                  <ProtectedRoute excludedRoles={['admin']}><MedicineCreate /></ProtectedRoute>
                 } />
 
-                {/* Batch */}
+                {/* Batch — public, no login required for QR scanning */}
                 <Route path="/batch/:batchNumber" element={<BatchHistory />} />
 
                 {/* Records */}
                 <Route path="/records/create" element={
-                  <ProtectedRoute><RecordCreate /></ProtectedRoute>
+                  <ProtectedRoute excludedRoles={['admin']}><RecordCreate /></ProtectedRoute>
                 } />
 
                 {/* Dashboard */}

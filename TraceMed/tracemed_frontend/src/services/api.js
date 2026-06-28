@@ -64,6 +64,8 @@ export const apiService = {
     api.get('/api/blockchain/events/', { params }).then((r) => r.data),
 
   // Role management
+  listRoles: (token) =>
+    api.get('/api/blockchain/roles/', auth(token)).then((r) => r.data),
   addRole: (data, token) =>
     api.post('/api/blockchain/roles/add/', data, auth(token)).then((r) => r.data),
   revokeRole: (data, token) =>

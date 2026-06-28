@@ -44,9 +44,9 @@ export default function Navbar() {
             <div className="hidden md:flex items-center gap-1">
               {navLink('/medicines', 'Thuốc')}
               {navLink('/search', 'Tìm kiếm')}
+              {!isAdmin() && navLink('/records/create', 'Cập nhật')}
+              {isManufacturer() && navLink('/medicines/create', 'Thêm thuốc')}
               {navLink('/blockchain', 'Blockchain')}
-              {isAuthenticated() && navLink('/records/create', 'Tạo Record')}
-              {(isAdmin() || isManufacturer()) && navLink('/medicines/create', 'Thêm thuốc')}
               {isAdmin() && navLink('/admin/roles', 'Quản lý role')}
             </div>
           </div>
@@ -89,9 +89,9 @@ export default function Navbar() {
           <div className="md:hidden pb-3 flex flex-col gap-1">
             {navLink('/medicines', 'Thuốc')}
             {navLink('/search', 'Tìm kiếm')}
+            {!isAdmin() && navLink('/records/create', 'Cập nhật')}
+            {isManufacturer() && navLink('/medicines/create', 'Thêm thuốc')}
             {navLink('/blockchain', 'Blockchain')}
-            {isAuthenticated() && navLink('/records/create', 'Tạo Record')}
-            {(isAdmin() || isManufacturer()) && navLink('/medicines/create', 'Thêm thuốc')}
             {isAdmin() && navLink('/admin/roles', 'Quản lý role')}
           </div>
         )}

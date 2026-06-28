@@ -33,6 +33,7 @@ urlpatterns = [
     path('api/blockchain/lots/<int:blockchain_lot_id>/', views.blockchain_lot, name='blockchain_lot'),
     path('api/blockchain/lots/<int:blockchain_lot_id>/history/', views.blockchain_lot_history, name='blockchain_lot_history'),
     path('api/blockchain/events/', views.blockchain_events, name='blockchain_events'),
+    path('api/blockchain/roles/', views.blockchain_roles_list, name='blockchain_roles_list'),
     path('api/blockchain/roles/add/', views.blockchain_role_add, name='blockchain_role_add'),
     path('api/blockchain/roles/revoke/', views.blockchain_role_revoke, name='blockchain_role_revoke'),
     path('api/blockchain/roles/activate/', views.blockchain_role_activate, name='blockchain_role_activate'),

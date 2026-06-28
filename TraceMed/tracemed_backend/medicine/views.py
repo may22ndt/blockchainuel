@@ -390,6 +390,45 @@ def _require_admin_role(request):
     )
 
 
+def _save_role_to_db(wallet, role_name, active=True):
+    """Save/update a role in MongoDB registered_roles collection."""
+    from .db import get_collection
+    from django.utils import timezone as tz
+    try:
+        from web3 import Web3
+        checksum_wallet = Web3.to_checksum_address(wallet.strip())
+    except Exception:
+        checksum_wallet = wallet.strip()
+    col = get_collection("registered_roles")
+    col.update_one(
+        {"wallet": checksum_wallet.lower()},
+        {"$set": {
+            "wallet": checksum_wallet.lower(),
+            "wallet_address": checksum_wallet,
+            "role": role_name,
+            "active": active,
+            "updated_at": tz.now().isoformat(),
+        }, "$setOnInsert": {"created_at": tz.now().isoformat()}},
+        upsert=True,
+    )
+    return checksum_wallet
+
+
+@api_view(["GET"])
+@permission_classes([MedicineWritePermission])
+def blockchain_roles_list(request):
+    denied_response = _require_admin_role(request)
+    if denied_response is not None:
+        return denied_response
+    try:
+        from .db import get_collection
+        col = get_collection("registered_roles")
+        docs = list(col.find({}, {"_id": 0}))
+        return success_response(docs, message="Registered roles")
+    except Exception as exc:
+        return error_response("Cannot list roles", errors={"detail": str(exc)}, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 @api_view(["POST"])
 @permission_classes([MedicineWritePermission])
 def blockchain_role_add(request):
@@ -400,19 +439,24 @@ def blockchain_role_add(request):
     role_name = request.data.get("role")
     wallet = request.data.get("wallet")
     if not wallet:
-        return error_response(
-            "Missing wallet",
-            status_code=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Missing wallet", status_code=status.HTTP_400_BAD_REQUEST)
+    if not role_name:
+        return error_response("Missing role", status_code=status.HTTP_400_BAD_REQUEST)
+
+    if not is_blockchain_enabled():
+        try:
+            checksum_wallet = _save_role_to_db(wallet, role_name, active=True)
+            return success_response(
+                {"role": role_name, "wallet": checksum_wallet, "source": "db"},
+                message=f"Role {role_name} đã được cấp cho {checksum_wallet} (offline mode)"
+            )
+        except Exception as exc:
+            return error_response("Không thể lưu role vào database", errors={"detail": str(exc)}, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     try:
         payload = BlockchainService().add_role_wallet(role_name, wallet)
     except (BlockchainConfigError, BlockchainTransactionError, ValueError) as exc:
-        return error_response(
-            "Cannot add blockchain role",
-            errors={"detail": str(exc)},
-            status_code=status.HTTP_502_BAD_GATEWAY,
-        )
+        return error_response("Cannot add blockchain role", errors={"detail": str(exc)}, status_code=status.HTTP_502_BAD_GATEWAY)
     return success_response(payload, message="Blockchain role added")
 
 
@@ -424,25 +468,24 @@ def blockchain_role_revoke(request):
         return denied_response
 
     role_name = request.data.get("role")
+    wallet = request.data.get("wallet")  # preferred in offline mode
     role_id = request.data.get("id")
-    if role_id is None:
-        return error_response(
-            "Missing id",
-            status_code=status.HTTP_400_BAD_REQUEST,
-        )
 
+    if not is_blockchain_enabled():
+        if not wallet:
+            return error_response("Missing wallet address for offline revoke", status_code=status.HTTP_400_BAD_REQUEST)
+        try:
+            _save_role_to_db(wallet, role_name, active=False)
+            return success_response({"role": role_name, "wallet": wallet, "active": False}, message="Role đã bị thu hồi (offline mode)")
+        except Exception as exc:
+            return error_response("Không thể thu hồi role", errors={"detail": str(exc)}, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    if role_id is None:
+        return error_response("Missing id", status_code=status.HTTP_400_BAD_REQUEST)
     try:
-        payload = BlockchainService().revoke_role(
-            role_name,
-            role_id,
-            request.data.get("reason", ""),
-        )
+        payload = BlockchainService().revoke_role(role_name, role_id, request.data.get("reason", ""))
     except (BlockchainConfigError, BlockchainTransactionError, ValueError) as exc:
-        return error_response(
-            "Cannot revoke blockchain role",
-            errors={"detail": str(exc)},
-            status_code=status.HTTP_502_BAD_GATEWAY,
-        )
+        return error_response("Cannot revoke blockchain role", errors={"detail": str(exc)}, status_code=status.HTTP_502_BAD_GATEWAY)
     return success_response(payload, message="Blockchain role revoked")
 
 
@@ -454,19 +497,22 @@ def blockchain_role_activate(request):
         return denied_response
 
     role_name = request.data.get("role")
+    wallet = request.data.get("wallet")  # preferred in offline mode
     role_id = request.data.get("id")
-    if role_id is None:
-        return error_response(
-            "Missing id",
-            status_code=status.HTTP_400_BAD_REQUEST,
-        )
 
+    if not is_blockchain_enabled():
+        if not wallet:
+            return error_response("Missing wallet address for offline activate", status_code=status.HTTP_400_BAD_REQUEST)
+        try:
+            _save_role_to_db(wallet, role_name, active=True)
+            return success_response({"role": role_name, "wallet": wallet, "active": True}, message="Role đã được kích hoạt lại (offline mode)")
+        except Exception as exc:
+            return error_response("Không thể kích hoạt role", errors={"detail": str(exc)}, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    if role_id is None:
+        return error_response("Missing id", status_code=status.HTTP_400_BAD_REQUEST)
     try:
         payload = BlockchainService().activate_role(role_name, role_id)
     except (BlockchainConfigError, BlockchainTransactionError, ValueError) as exc:
-        return error_response(
-            "Cannot activate blockchain role",
-            errors={"detail": str(exc)},
-            status_code=status.HTTP_502_BAD_GATEWAY,
-        )
+        return error_response("Cannot activate blockchain role", errors={"detail": str(exc)}, status_code=status.HTTP_502_BAD_GATEWAY)
     return success_response(payload, message="Blockchain role activated")

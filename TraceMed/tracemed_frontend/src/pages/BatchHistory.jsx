@@ -41,7 +41,10 @@ export default function BatchHistory() {
 
   if (loading) return <LoadingSpinner />;
 
-  const qrUrl = `${window.location.origin}/batch/${batchNumber}`;
+  // For mobile QR scanning: replace localhost with actual IP if needed
+  const defaultBase = window.location.origin.replace('localhost', window.location.hostname);
+  const [qrBase, setQrBase] = React.useState(defaultBase);
+  const qrUrl = `${qrBase}/batch/${batchNumber}`;
 
   return (
     <div>
@@ -163,20 +166,31 @@ export default function BatchHistory() {
         {/* QR Code */}
         <div className="space-y-4">
           <div className="bg-white rounded-xl border border-gray-200 p-5 text-center">
-            <h2 className="text-base font-semibold text-gray-800 mb-4">QR Code tra cứu</h2>
-            <div className="flex justify-center mb-4">
-              <QRCodeSVG
-                value={qrUrl}
-                size={160}
-                level="H"
-                includeMargin
-              />
+            <h2 className="text-base font-semibold text-gray-800 mb-3">QR Code tra cứu</h2>
+            <div className="flex justify-center mb-3">
+              <QRCodeSVG value={qrUrl} size={160} level="H" includeMargin />
             </div>
-            <p className="text-xs text-gray-400 mb-2">Quét để tra cứu lô {batchNumber}</p>
-            <a
-              href={qrUrl}
-              className="text-xs text-blue-500 hover:underline break-all"
-            >
+            <p className="text-xs text-gray-400 mb-3">Quét bằng điện thoại để xem lô {batchNumber}</p>
+
+            {/* IP input for mobile access */}
+            <div className="text-left mb-2">
+              <p className="text-xs text-gray-500 mb-1">
+                📱 Để điện thoại quét được — nhập IP máy tính:
+              </p>
+              <div className="flex gap-1">
+                <input
+                  value={qrBase}
+                  onChange={e => setQrBase(e.target.value.replace(/\/$/, ''))}
+                  placeholder="http://192.168.1.x:5173"
+                  className="flex-1 border border-gray-300 rounded px-2 py-1 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-400"
+                />
+              </div>
+              <p className="text-[10px] text-gray-400 mt-0.5">
+                Tìm IP: <code>ipconfig</code> (Windows) hoặc <code>ifconfig</code> (Mac/Linux)
+              </p>
+            </div>
+
+            <a href={qrUrl} className="text-xs text-blue-500 hover:underline break-all">
               {qrUrl}
             </a>
           </div>

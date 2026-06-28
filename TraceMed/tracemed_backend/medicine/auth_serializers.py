@@ -96,6 +96,23 @@ def role_wallet_mapping():
     return mapping
 
 
+def role_for_wallet_from_db(wallet):
+    """Check registered_roles MongoDB collection for dynamically registered wallets."""
+    try:
+        from .db import get_collection
+        col = get_collection("registered_roles")
+        doc = col.find_one({"wallet": wallet.lower(), "active": True})
+        if doc:
+            return {
+                "role": doc["role"],
+                "wallet_address": doc.get("wallet_address", wallet),
+                "source": "db",
+            }
+    except Exception:
+        pass
+    return None
+
+
 def role_for_wallet(wallet):
     source = str(getattr(settings, "WALLET_AUTH_ROLE_SOURCE", "contract")).lower()
     if source not in {"contract", "env", "hybrid"}:
@@ -106,14 +123,10 @@ def role_for_wallet(wallet):
             role_config = BlockchainService().role_for_wallet(wallet)
         except (BlockchainConfigError, BlockchainTransactionError, ValueError, TypeError):
             if source == "contract":
-                raise serializers.ValidationError(
-                    "Cannot verify wallet role on smart contract"
-                )
+                pass  # fall through to DB check
         except Exception:
             if source == "contract":
-                raise serializers.ValidationError(
-                    "Cannot verify wallet role on smart contract"
-                )
+                pass  # fall through to DB check
         else:
             if role_config:
                 return role_config
@@ -123,6 +136,16 @@ def role_for_wallet(wallet):
         if role_config:
             role_config["source"] = "env"
             return role_config
+
+    # Always check MongoDB as final fallback — covers dynamically registered wallets
+    role_config = role_for_wallet_from_db(wallet)
+    if role_config:
+        return role_config
+
+    if source == "contract":
+        raise serializers.ValidationError(
+            "Wallet không có quyền truy cập. Vui lòng liên hệ admin để được cấp role."
+        )
 
     return None
 
